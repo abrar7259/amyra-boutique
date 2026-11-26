@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Amyra Boutique, ladies tailoring in Misbah Nagar, Gulbarga. Blouses, salwar suits, Anarkalis, lehengas and abayas stitched to your measurements. Book on WhatsApp.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#b0175e">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Amyra">
 <title>Amyra Boutique</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -42,7 +49,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 20px;font-weight:800;background:var(--rani);color:var(--rani-ink);text-decoration:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn.sm{padding:7px 12px;font-size:.86rem}
-@media (max-width:680px){.bar nav a:not(.btn){display:none}}
+@media (max-width:680px){.bar nav a:not(.btn){display:none}.bar nav{gap:8px}.bar .btn.sm{padding:7px 10px}}
 
 .hero{padding-block:34px 22px}
 .hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:26px;align-items:center}
@@ -159,7 +166,7 @@ footer{padding-block:22px;color:var(--muted);font-size:.86rem;border-top:1px sol
 <header class="bar">
   <div class="wrap">
     <div class="logo">Amyra Boutique<small>Ladies tailoring · Gulbarga</small></div>
-    <nav><a href="#order">Stitch an outfit</a><a href="#prices">Prices</a><a href="#visit">Visit</a><a class="btn sm" href="#order">Book now</a></nav>
+    <nav><a href="#order">Stitch an outfit</a><a href="#prices">Prices</a><a href="#visit">Visit</a><button class="btn sm ghost" id="installBtn" type="button" hidden>Install app</button><a class="btn sm" href="#order">Book now</a></nav>
   </div>
   <div class="tape" aria-hidden="true"></div>
 </header>
@@ -318,6 +325,7 @@ footer{padding-block:22px;color:var(--muted);font-size:.86rem;border-top:1px sol
 </div></section>
 <footer><div class="wrap">© <span id="yr"></span> Amyra Boutique · Misbah Nagar, Gulbarga</div></footer>
 <div class="toast" id="toast" hidden></div>
+<div class="toast" id="iosTip" hidden style="text-align:center;line-height:1.45">To install: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>.<br><button class="btn sm" type="button" id="iosTipClose" style="margin-top:8px">Got it</button></div>
 
 <script>
 const SHOP = { wa: "917259783363", show: "+91 72597 83363" };
@@ -555,6 +563,20 @@ document.addEventListener("click", e => {
   else if (e.target.closest("[data-prev]")) go(S.step - (S.step === 3 && !garment().m.length ? 2 : 1));
   else { const s = e.target.closest("[data-go]"); if (s) go(+s.dataset.go); }
 });
+
+/* installable app */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+let deferredPrompt = null;
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if (!standalone && isIOS) $("#installBtn").hidden = false;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; if (!standalone) $("#installBtn").hidden = false; });
+addEventListener("appinstalled", () => { $("#installBtn").hidden = true; toast("Amyra Boutique app installed. Find it on your home screen."); });
+$("#installBtn").onclick = async () => {
+  if (deferredPrompt) { deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (e) {} deferredPrompt = null; $("#installBtn").hidden = true; return; }
+  if (isIOS) $("#iosTip").hidden = false;
+};
+$("#iosTipClose").onclick = () => { $("#iosTip").hidden = true; };
 
 renderGarments();
 $$("[data-step]").forEach(c => c.hidden = +c.dataset.step !== 0);
